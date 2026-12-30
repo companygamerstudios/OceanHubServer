@@ -37,7 +37,6 @@ const RESET_TOKEN_TTL = 1800;
 const EMAIL_VERIFICATION_TTL = 86400; // 24 h; token use requires a POST password set.
 
 export function getPayPalMode(env) {
-    if (!isPaymentsEnabled(env)) throw new Error('Los pagos están deshabilitados en esta edición de OceanHub.');
     // Fail closed: never silently switch a misconfigured environment to live payments.
     const mode = String(env?.PAYPAL_MODE || '').trim().toLowerCase();
     if (mode !== 'sandbox' && mode !== 'live') {
