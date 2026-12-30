@@ -29,7 +29,7 @@ export function injectNoPaymentsUi(html) {
     'a[href="/suscribirse"],a[href="/sell"],a[href="/ocean/market"],',
     'a[href^="/invoice/"],a[href^="/paypal/"],a[href="/comprar-pack"],',
     'a[href="/solicitar-retiro"],a[href="/admin/compras"],a[href="/admin/ingresos"],',
-    'a[href="/admin/sellers"],a[href="/admin/resellers"]{display:none!important}',
+    'a[href="/admin/sellers"],a[href="/admin/resellers"],.product-card,.payment-card,.pricing-card,.shop-card,.subscription-card,.checkout-card{display:none!important}',
     '</style>',
     '<script data-ocean-no-payments-edition>(function(){',
     'var paths=["/shop","/pay","/dlc","/suscribirse","/sell","/ocean/market","/comprar-pack","/solicitar-retiro","/admin/compras","/admin/ingresos","/admin/sellers","/admin/resellers"];',
