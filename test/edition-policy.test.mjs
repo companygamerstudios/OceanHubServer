@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { workerFetch } from "../OceanHub_SECURITY_PATCHED_FINAL_v18.js";
 import {
   isPaymentsEnabled,
   isPaymentRelatedPath,
@@ -33,4 +34,14 @@ test("free edition removes payment navigation and is idempotent", () => {
   assert.match(result, /href="\/profile"/);
   assert.equal(injectNoPaymentsUi(result), result);
   assert.equal(injectNoPaymentsUi("plain text"), "plain text");
+});
+
+test("Worker rejects payment routes server-side in the Free edition", async () => {
+  const env = { FEATURE_PAYMENTS_ENABLED: "false" };
+  for (const path of ["/shop", "/shop/create-checkout", "/paypal/webhook", "/suscribirse", "/comprar-pack", "/solicitar-retiro"]) {
+    const response = await workerFetch(new Request("https://free.example" + path, { method: "POST" }), env);
+    assert.equal(response.status, 404, path);
+    const body = await response.json();
+    assert.equal(body.code, "PAYMENTS_DISABLED", path);
+  }
 });
