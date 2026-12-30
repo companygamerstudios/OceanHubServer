@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  isPaymentsEnabled,
+  isPaymentRelatedPath,
+  injectNoPaymentsUi
+} from "../edition-policy.js";
+
+test("payment features are opt-in and fail closed", () => {
+  assert.equal(isPaymentsEnabled({ FEATURE_PAYMENTS_ENABLED: "true" }), true);
+  assert.equal(isPaymentsEnabled({ FEATURE_PAYMENTS_ENABLED: "TRUE" }), true);
+  assert.equal(isPaymentsEnabled({ FEATURE_PAYMENTS_ENABLED: "false" }), false);
+  assert.equal(isPaymentsEnabled({}), false);
+  assert.equal(isPaymentsEnabled({ FEATURE_PAYMENTS_ENABLED: "yes" }), false);
+});
+
+test("payment and seller settlement endpoints are disabled in free edition", () => {
+  for (const path of [
+    "/shop", "/shop/create-checkout", "/paypal/capture", "/paypal/webhook",
+    "/pay", "/dlc", "/suscribirse", "/pay-subscription",
+    "/renovar-suscripcion", "/cancelar-renovacion", "/comprar-pack",
+    "/solicitar-retiro", "/admin/compras", "/invoice/abc",
+    "/ocean/market", "/ocean/sellers/demo"
+  ]) assert.equal(isPaymentRelatedPath(path), true, path);
+  assert.equal(isPaymentRelatedPath("/profile"), false);
+  assert.equal(isPaymentRelatedPath("/air-flow"), false);
+});
+
+test("free edition removes payment navigation and is idempotent", () => {
+  const html = '<!doctype html><html><head></head><body><nav><a href="/shop">Shop</a><a href="/profile">Profile</a></nav></body></html>';
+  const result = injectNoPaymentsUi(html);
+  assert.match(result, /ocean-no-payments-edition/);
+  assert.match(result, /href="\/profile"/);
+  assert.equal(injectNoPaymentsUi(result), result);
+  assert.equal(injectNoPaymentsUi("plain text"), "plain text");
+});
