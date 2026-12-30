@@ -11723,8 +11723,8 @@ export async function applySecurityHeaders(response, festivityConfig = null, env
         "style-src-attr 'unsafe-inline'",
         "img-src 'self' data: blob: https:",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://openrouter.ai https://api.openrouter.ai https://api-m.paypal.com https://api-m.sandbox.paypal.com https://api.brevo.com",
-        "frame-src 'self' https://www.paypal.com",
+        "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://openrouter.ai https://api.openrouter.ai https://api.brevo.com" + paypalConnectSources,
+        "frame-src 'self'" + paypalFrameSources,
         "media-src 'self' blob:",
         "worker-src 'self' blob:",
         "upgrade-insecure-requests"
