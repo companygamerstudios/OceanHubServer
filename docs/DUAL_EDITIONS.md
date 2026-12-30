@@ -39,3 +39,12 @@ The Free config expects the workers.dev hostname \`https://oceanhub-free.yoelenm
 ## Manual account work
 
 The repository cannot create Cloudflare secrets, enable a workers.dev hostname, or update Google/Discord OAuth allowlists. Configure the Free Worker secrets listed in \`wrangler.production_free_v18.jsonc\` in Cloudflare, then add the Free hostname to each OAuth provider's allowed callback URLs. Never paste secret values into GitHub or chat.
+
+
+## Visual identity shared by both editions
+
+Both editions use the same **OceanHub Ocean Glass** design system. The Worker injects the global glass theme into HTML responses, so the website and the hosted WebView experience in the Android app share the same visual system. The app's local launch fallback uses matching Ocean Glass materials.
+
+The design system includes layered translucent surfaces, subtle specular highlights, cool ocean gradients, depth shadows, responsive navigation and controls, daylight appearance, reduced-motion and reduced-transparency fallbacks, and stronger focus/contrast states. Payments and Free must not diverge visually.
+
+See [Ocean Glass design system](OCEAN_GLASS_IOS_DESIGN_SYSTEM.md) for the component and accessibility rules.
