@@ -56,5 +56,22 @@ test("Free edition CSP excludes PayPal origins", async () => {
   );
   const csp = response.headers.get("Content-Security-Policy") || "";
   assert.doesNotMatch(csp, /paypal/i);
-  assert.match(await response.text(), /ocean-no-payments-edition/);
+  const html = await response.text();
+  assert.match(html, /ocean-no-payments-edition/);
+  assert.match(html, /ocean-hub-liquid-glass-v18/);
+  assert.match(html, /HIGH-REFRACTION MATERIAL PASS/);
+});
+
+test("Payments edition receives the same premium Ocean Glass system", async () => {
+  const response = await applySecurityHeaders(
+    new Response("<!doctype html><html><head></head><body>OceanHub</body></html>", {
+      headers: { "Content-Type": "text/html; charset=utf-8" }
+    }),
+    null,
+    { FEATURE_PAYMENTS_ENABLED: "true" }
+  );
+  const html = await response.text();
+  assert.match(html, /ocean-hub-liquid-glass-v18/);
+  assert.match(html, /HIGH-REFRACTION MATERIAL PASS/);
+  assert.doesNotMatch(html, /ocean-no-payments-edition/);
 });
