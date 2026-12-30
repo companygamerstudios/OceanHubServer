@@ -1,5 +1,6 @@
 import { handleOceanSuiteRoute, getVerifiedBadge, renderVerifiedBadge } from './ocean-suite.js';
 import { handleDownloadCenterRoute, injectAppUpdateNotice } from './download-center.js';
+import { isPaymentsEnabled, isPaymentRelatedPath, injectNoPaymentsUi } from './edition-policy.js';
 
 // ==========================================================
 // 🌊 OCEAN HUB V29.1 — SOCIAL + editar perfil (bio/avatar) + notificaciones
@@ -2134,6 +2135,7 @@ function getLegalFooter() {
 // ==================================================
 
 async function handlePrivacidad(env) {
+    const paymentsEnabled = isPaymentsEnabled(env);
     const html = `
     <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Política de Privacidad - Ocean Hub</title>
     <style>body{background:#0a1a2b;color:#e0f0ff;font-family:'Segoe UI',sans-serif;padding:40px 20px;line-height:1.7;max-width:900px;margin:0 auto;}h1{color:#00ccff;}h2{color:#88ddff;margin-top:30px;}a{color:#00ccff;}.back{display:inline-block;margin-top:30px;padding:10px 20px;background:#00ccff;color:#0a1a2b;border-radius:30px;text-decoration:none;font-weight:bold;}</style>
@@ -2147,13 +2149,13 @@ async function handlePrivacidad(env) {
     <h2>2. Datos que recopilamos</h2>
     <ul>
         <li><strong>Datos de registro:</strong> correo electrónico, nombre de usuario y contraseña (almacenada siempre cifrada mediante PBKDF2).</li>
-        <li><strong>Datos de uso:</strong> dirección IP, agente de usuario (User-Agent), fecha y hora de acceso, historial de inicios de sesión, acciones realizadas en la cuenta (compras, canjes, cambios de perfil).</li>
-        <li><strong>Datos de pago:</strong> gestionados exclusivamente por PayPal. No almacenamos datos de tarjetas bancarias.</li>
+        <li><strong>Datos de uso:</strong> dirección IP, agente de usuario (User-Agent), fecha y hora de acceso, historial de inicios de sesión, acciones realizadas en la cuenta (${paymentsEnabled ? 'compras, ' : ''}canjes, cambios de perfil).</li>
+        ${paymentsEnabled ? '<li><strong>Datos de pago:</strong> gestionados exclusivamente por PayPal. No almacenamos datos de tarjetas bancarias.</li>' : ''}
         <li><strong>Cookies:</strong> utilizamos cookies técnicas y analíticas para el correcto funcionamiento del sitio.</li>
     </ul>
 
     <h2>3. Finalidad del tratamiento</h2>
-    <p>Utilizamos tus datos para: (a) gestionar tu cuenta y el acceso a los servicios; (b) procesar compras, suscripciones y canjes; (c) enviarte comunicaciones relacionadas con tu cuenta (verificación, compras, renovaciones); (d) prevenir el fraude y garantizar la seguridad; (e) cumplir con obligaciones legales.</p>
+    <p>Utilizamos tus datos para: (a) gestionar tu cuenta y el acceso a los servicios; ${paymentsEnabled ? '(b) procesar compras, suscripciones y canjes; (c) enviarte comunicaciones relacionadas con tu cuenta (verificación, compras, renovaciones);' : '(b) gestionar las funciones gratuitas y los canjes disponibles;'} (d) prevenir el fraude y garantizar la seguridad; (e) cumplir con obligaciones legales.</p>
 
     <h2>4. Base legal</h2>
     <p>El tratamiento se basa en la ejecución del contrato (para prestarte los servicios), tu consentimiento (para cookies no esenciales y comunicaciones comerciales) y el interés legítimo (para seguridad y prevención de fraude).</p>
@@ -2162,8 +2164,8 @@ async function handlePrivacidad(env) {
     <p>Conservamos tus datos mientras tu cuenta esté activa. Si la eliminas, tus datos personales se borrarán en un plazo máximo de 30 días, excepto aquellos que debamos conservar por obligación legal.</p>
 
     <h2>6. Destinatarios</h2>
-    <p>Tus datos pueden ser tratados por proveedores de pago (PayPal), correo electrónico (Brevo), infraestructura (Cloudflare), y autoridades competentes cuando la ley lo exija.</p>
-    <p><strong>Funciones de inteligencia artificial:</strong> cuando usas Air Flow, el texto de tus prompts, el contexto necesario de la conversación y el contenido de archivos o imágenes que envíes pueden transmitirse, según la función y configuración activa, a Google Gemini, OpenRouter o Stable Horde para generar una respuesta o imagen. OpenRouter puede enrutar solicitudes al modelo elegido. No envíes contraseñas, claves de acceso, datos de pago ni información confidencial. Consulta también las políticas de cada proveedor de IA para conocer sus prácticas de tratamiento y conservación.</p>
+    <p>Tus datos pueden ser tratados por ${paymentsEnabled ? 'proveedores de pago (PayPal), ' : ''}correo electrónico (Brevo), infraestructura (Cloudflare), y autoridades competentes cuando la ley lo exija.</p>
+    <p><strong>Funciones de inteligencia artificial:</strong> cuando usas Air Flow, el texto de tus prompts, el contexto necesario de la conversación y el contenido de archivos o imágenes que envíes pueden transmitirse, según la función y configuración activa, a Google Gemini, OpenRouter o Stable Horde para generar una respuesta o imagen. OpenRouter puede enrutar solicitudes al modelo elegido. No envíes contraseñas, claves de acceso, ${paymentsEnabled ? 'datos de pago ni ' : ''}información confidencial. Consulta también las políticas de cada proveedor de IA para conocer sus prácticas de tratamiento y conservación.</p>
 
     <h2>7. Tus derechos</h2>
     <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a nuestro correo de contacto. También tienes derecho a presentar una reclamación ante la autoridad de protección de datos de tu país.</p>
@@ -2222,6 +2224,7 @@ async function handleAvisoLegal(env) {
 }
 
 async function handleTerminos(env) {
+    const paymentsEnabled = isPaymentsEnabled(env);
     const html = `
     <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Términos y Condiciones - Ocean Hub</title>
     <style>body{background:#0a1a2b;color:#e0f0ff;font-family:'Segoe UI',sans-serif;padding:40px 20px;line-height:1.7;max-width:900px;margin:0 auto;}h1{color:#00ccff;}h2{color:#88ddff;margin-top:30px;}a{color:#00ccff;}.back{display:inline-block;margin-top:30px;padding:10px 20px;background:#00ccff;color:#0a1a2b;border-radius:30px;text-decoration:none;font-weight:bold;}</style>
@@ -2233,31 +2236,26 @@ async function handleTerminos(env) {
     <p>El uso de Ocean Hub implica la aceptación plena de estos Términos y Condiciones. Si no estás de acuerdo, debes abstenerte de usar el servicio.</p>
 
     <h2>2. Descripción del servicio</h2>
-    <p>Ocean Hub ofrece: venta de claves de licencia digital, suscripciones, sistema de referidos, panel de revendedores, canje de códigos y verificación de claves. Los productos son bienes digitales de acceso inmediato.</p>
+    <p>Ocean Hub ofrece: funciones de cuenta, comunidad, sistema de referidos y verificación de claves. ${paymentsEnabled ? 'También ofrece venta de claves de licencia digital y suscripciones.' : 'Esta edición no ofrece compras, suscripciones ni procesamiento de pagos.'}</p>
 
     <h2>3. Registro de usuario</h2>
     <p>Para acceder a determinadas funciones es necesario registrarse. El Usuario es responsable de mantener la confidencialidad de sus credenciales y de todas las actividades realizadas con su cuenta. Debe notificarnos de inmediato cualquier uso no autorizado.</p>
 
-    <h2>4. Compras y pagos</h2>
-    <p>Los pagos se procesan a través de PayPal. Los precios se muestran en USD y pueden variar según la moneda. Una vez adquirida una clave digital, no se admiten devoluciones salvo error comprobado o duplicidad.</p>
-
-    <h2>5. Política de reembolsos</h2>
-    <p>Al tratarse de productos digitales de acceso inmediato, no se realizan reembolsos una vez entregada la clave, salvo casos excepcionales: clave inválida desde el momento de la entrega, duplicidad de pago, o error técnico imputable a Ocean Hub.</p>
+    ${paymentsEnabled ? '<h2>4. Compras y pagos</h2><p>Los pagos se procesan a través de PayPal. Los precios se muestran en USD y pueden variar según la moneda. Una vez adquirida una clave digital, no se admiten devoluciones salvo error comprobado o duplicidad.</p><h2>5. Política de reembolsos</h2><p>Al tratarse de productos digitales de acceso inmediato, no se realizan reembolsos una vez entregada la clave, salvo casos excepcionales: clave inválida desde el momento de la entrega, duplicidad de pago, o error técnico imputable a Ocean Hub.</p>' : ''}
 
     <h2>6. Uso aceptable</h2>
     <p>El Usuario se compromete a NO: (a) revender claves sin autorización; (b) usar el servicio para actividades ilegales; (c) intentar vulnerar la seguridad; (d) acosar o amenazar a otros usuarios; (e) crear múltiples cuentas para abusar del sistema de referidos.</p>
 
     <h2>7. Suspensión y cancelación</h2>
-    <p>Nos reservamos el derecho de suspender o cancelar cuentas que incumplan estos Términos, sin previo aviso y sin derecho a reembolso. También podemos bloquear claves vinculadas a actividades fraudulentas.</p>
+    <p>Nos reservamos el derecho de suspender o cancelar cuentas que incumplan estos Términos, sin previo aviso${paymentsEnabled ? ' y sin derecho a reembolso' : ''}. También podemos bloquear claves vinculadas a actividades fraudulentas.</p>
 
     <h2>8. Programa de referidos</h2>
-    <p>Los usuarios pueden obtener comisiones por referir nuevos clientes. Las comisiones se acreditan según las condiciones vigentes y pueden ser modificadas. No se permite el autofraude (referirse a sí mismo o crear cuentas falsas).</p>
+    <p>Los usuarios pueden invitar a otras personas mediante su código de referido. ${paymentsEnabled ? 'Las comisiones se acreditan según las condiciones vigentes y pueden ser modificadas.' : 'Los códigos de invitación ayudan a que nuevos usuarios descubran OceanHub.'} No se permite el autofraude (referirse a sí mismo o crear cuentas falsas).</p>
 
-    <h2>9. Revendedores</h2>
-    <p>Los revendedores autorizados adquieren packs de claves a precio reducido y pueden revenderlas. Deben respetar los precios mínimos y no realizar publicidad engañosa. Ocean Hub puede revocar el rol de revendedor en cualquier momento.</p>
+    ${paymentsEnabled ? '<h2>9. Revendedores</h2><p>Los revendedores autorizados adquieren packs de claves a precio reducido y pueden revenderlas. Deben respetar los precios mínimos y no realizar publicidad engañosa. Ocean Hub puede revocar el rol de revendedor en cualquier momento.</p>' : ''}
 
     <h2>10. Limitación de responsabilidad</h2>
-    <p>Ocean Hub no se responsabiliza del mal uso de las claves por parte del Usuario, ni de bloqueos realizados por plataformas de terceros. La responsabilidad máxima se limita al importe abonado por el producto.</p>
+    <p>Ocean Hub no se responsabiliza del mal uso de las claves por parte del Usuario, ni de bloqueos realizados por plataformas de terceros. ${paymentsEnabled ? 'La responsabilidad máxima se limita al importe abonado por el producto.' : 'La responsabilidad se limita en todo caso al máximo permitido por la legislación aplicable.'}</p>
 
     <h2>11. Modificaciones</h2>
     <p>Podemos modificar estos Términos en cualquier momento. Se recomienda revisarlos periódicamente. El uso continuado del servicio implica la aceptación de las nuevas condiciones.</p>
@@ -4136,10 +4134,11 @@ async function handleProfile(env, request) {
     }
 
     const user = auth.user;
-    const { compras } = await getCompras(env, 100, 0, { email: user.email });
-    const suscripcion = await getSuscripcionUsuario(env, user.email);
+    const paymentsEnabled = isPaymentsEnabled(env);
+    const { compras } = paymentsEnabled ? await getCompras(env, 100, 0, { email: user.email }) : { compras: [] };
+    const suscripcion = paymentsEnabled ? await getSuscripcionUsuario(env, user.email) : null;
     const referidos = await getReferidosDe(env, user.email);
-    const comisiones = await getComisionesDe(env, user.email);
+    const comisiones = paymentsEnabled ? await getComisionesDe(env, user.email) : 0;
     const loginHistory = await getLoginHistory(env, user.email, 20);
     const verifiedBadge = await getVerifiedBadge(env, user.email);
     const verifiedBadgeHtml = renderVerifiedBadge(verifiedBadge);
@@ -4181,9 +4180,13 @@ async function handleProfile(env, request) {
     if (referidos.length > 0) {
         referidosHtml = `<ul style="list-style:none;padding:0;">`;
         referidos.forEach(r => {
-            referidosHtml += `<li style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);">${escapeHTML(r.referido_id)} (Comisión: $${Number(r.comision_ganada || 0).toFixed(2)})</li>`;
+            referidosHtml += paymentsEnabled
+                ? `<li style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);">${escapeHTML(r.referido_id)} (Comisión: ${Number(r.comision_ganada || 0).toFixed(2)})</li>`
+                : `<li style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);">${escapeHTML(r.referido_id)}</li>`;
         });
-        referidosHtml += `</ul><p><strong>Comisiones totales:</strong> $${Number(comisiones || 0).toFixed(2)}</p>`;
+        referidosHtml += paymentsEnabled
+            ? `</ul><p><strong>Comisiones totales:</strong> ${Number(comisiones || 0).toFixed(2)}</p>`
+            : `</ul>`;
     }
 
     let loginHistoryHtml = '<p style="color:#88aacc;">No hay registros de sesión aún.</p>';
@@ -4396,19 +4399,11 @@ async function handleProfile(env, request) {
             <div>
                 <p><strong>Código de referido:</strong> <span class="referral-code" id="referralCode">${escapeHTML(user.referral_code)}</span>
                 <button type="button" id="copyReferralBtn" style="margin-left:8px;background:#00ccff;border:none;color:#0a1a2b;padding:4px 12px;border-radius:20px;cursor:pointer;">📋 Copiar</button></p>
-                <p style="font-size:0.9rem; color:#88aacc;">Comparte este código para que otros te referencien y ganes comisiones.</p>
+                <p style="font-size:0.9rem; color:#88aacc;">${paymentsEnabled ? 'Comparte este código para que otros te referencien y ganes comisiones.' : 'Comparte este código para que otros te encuentren en OceanHub.'}</p>
             </div>
             ${adminLink}
 
-            <div class="section">
-                <h2>📅 Suscripción</h2>
-                ${suscripcionHtml}
-            </div>
-
-            <div class="section">
-                <h2>🎮 Mis DLCs comprados</h2>
-                ${comprasHtml}
-            </div>
+            ${paymentsEnabled ? `<div class="section"><h2>📅 Suscripción</h2>${suscripcionHtml}</div><div class="section"><h2>🎮 Mis DLCs comprados</h2>${comprasHtml}</div>` : ''}
 
             <div class="section">
                 <h2>🔗 Mis referidos</h2>
@@ -11100,6 +11095,10 @@ export async function workerFetch(request, env) {
         const url = new URL(request.url);
         const path = url.pathname;
 
+        if (!isPaymentsEnabled(env) && isPaymentRelatedPath(path)) {
+            return jsonResponse({ error: 'Esta edición de OceanHub no ofrece funciones de pagos.', code: 'PAYMENTS_DISABLED' }, 404);
+        }
+
         if (getCookieValue(request, 'session_token') && isCrossSiteMutation(request, url)) {
             return jsonResponse({ error: 'Solicitud cross-site bloqueada' }, 403);
         }
@@ -11596,6 +11595,537 @@ thead th:first-child{border-top-left-radius:12px}thead th:last-child{border-top-
  :where(.card,.panel,.tile,.srv,.content-card,.stat-card,.dashboard-card,.key-card,.chat-panel,.settings-card,.profile-card,.section-card,.service-card,.product-card,.payment-card,.glass-card,.notification-card){transition:none!important}
 }
 
+
+/* OCEAN GLASS iOS — unified Liquid Glass language for every OceanHub HTML surface. */
+:root{
+ --oh-ios-glass-soft:rgba(224,250,255,.075);
+ --oh-ios-glass-raised:rgba(224,250,255,.12);
+ --oh-ios-glass-edge:rgba(190,241,255,.25);
+ --oh-ios-glass-edge-hot:rgba(157,249,247,.46);
+ --oh-ios-glass-shine:rgba(255,255,255,.22);
+ --oh-ios-glass-blur:28px;
+ --oh-ios-glass-radius:25px;
+ --oh-ios-glass-shadow:0 22px 64px rgba(0,7,22,.30),inset 0 1px 0 rgba(255,255,255,.13);
+ --oh-ios-glass-shadow-raised:0 30px 82px rgba(0,7,22,.40),0 0 36px rgba(53,197,216,.10),inset 0 1px 0 rgba(255,255,255,.19)
+}
+html{scroll-padding-top:88px}
+body{
+ background-image:
+  radial-gradient(ellipse at 14% 0%,rgba(64,226,219,.20),transparent 34%),
+  radial-gradient(ellipse at 92% 12%,rgba(92,151,255,.18),transparent 32%),
+  radial-gradient(ellipse at 48% 105%,rgba(31,151,184,.17),transparent 42%),
+  linear-gradient(145deg,#031321 0%,#06263d 48%,#071727 100%)!important
+}
+body::before{opacity:.82;filter:blur(38px);animation-duration:30s}
+body::after{opacity:.16;background-image:linear-gradient(120deg,transparent 0 49.85%,rgba(189,247,255,.055) 50%,transparent 50.15%),radial-gradient(circle at 1px 1px,rgba(190,247,255,.12) 1px,transparent 1.5px);background-size:100% 100%,38px 38px}
+
+/* Shared glass surfaces: cards, dialogs, sidebars, drawers and notification layers. */
+:where(
+ .card,.panel,.tile,.srv,.modal,.modal-content,.modal-box,.auth-card,.terms-box,
+ .form-card,.content-card,.stat-card,.dashboard-card,.key-card,.chat-panel,
+ .settings-card,.profile-card,.notification-card,.box,.glass,.glass-card,
+ .section-card,.service-card,.product-card,.payment-card,.section,.drawer,
+ .composer,.empty-card,.result,.dropdown-menu,.popover,.toast,.toast-container,
+ .notification,.notification-item,.notification-toast,.alert-card,.context-menu,
+ .command-menu,.sheet,.bottom-sheet,[role=dialog],[data-glass="panel"]
+){
+ border:1px solid var(--oh-ios-glass-edge)!important;
+ border-radius:var(--oh-ios-glass-radius)!important;
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(161,249,247,.12),transparent 48%),
+  linear-gradient(145deg,rgba(20,66,88,.70),rgba(5,25,44,.78))!important;
+ box-shadow:var(--oh-ios-glass-shadow)!important;
+ backdrop-filter:blur(var(--oh-ios-glass-blur)) saturate(175%)!important;
+ -webkit-backdrop-filter:blur(var(--oh-ios-glass-blur)) saturate(175%)!important
+}
+:where(.wrap,.page-content,.main-content,.main-shell,.app-shell,.dashboard-layout,#app,#root){background:transparent!important}
+
+/* Floating iOS-like navigation and top-level chrome. */
+:where(nav,.nav,.navbar,.sidebar,.topbar,header.site-header,footer.site-footer,[role=navigation],[data-glass="navigation"]){
+ border:1px solid rgba(190,241,255,.20)!important;
+ background:
+  linear-gradient(155deg,rgba(22,65,86,.82),rgba(4,23,40,.88))!important;
+ box-shadow:0 18px 52px rgba(0,7,20,.28),inset 0 1px 0 rgba(255,255,255,.16)!important;
+ backdrop-filter:blur(30px) saturate(185%)!important;
+ -webkit-backdrop-filter:blur(30px) saturate(185%)!important
+}
+:where(nav a,.nav a,.navbar a,.sidebar a,header.site-header a,[role=navigation] a){
+ border-radius:15px;
+ transition:background .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease
+}
+:where(nav a,.nav a,.navbar a,.sidebar a,header.site-header a,[role=navigation] a):hover{
+ background:rgba(147,241,245,.11)!important;
+ color:#f2ffff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.10)
+}
+:where(nav a,.nav a,.navbar a,.sidebar a,[role=navigation] a)[aria-current=page],
+:where(nav a,.nav a,.navbar a,.sidebar a,[role=navigation] a).active,
+:where(nav a,.nav a,.navbar a,.sidebar a,[role=navigation] a).is-active{
+ border:1px solid rgba(157,249,247,.34)!important;
+ background:linear-gradient(115deg,rgba(111,235,232,.22),rgba(99,151,255,.15))!important;
+ color:#eaffff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 24px rgba(45,190,205,.10)!important
+}
+
+/* Translucent controls retain clear primary, secondary and destructive meanings. */
+:where(button,.btn,input[type=submit],input[type=button],input[type=reset],a.button,.button,[role=button]):not(.danger):not(.btn-danger):not(.danger-btn):not([data-danger="true"]){
+ min-height:42px;
+ border:1px solid rgba(190,241,255,.34)!important;
+ border-radius:16px!important;
+ background:linear-gradient(155deg,rgba(235,252,255,.20),rgba(139,217,239,.075))!important;
+ color:#e9fbff!important;
+ box-shadow:0 9px 24px rgba(0,8,24,.18),inset 0 1px 0 rgba(255,255,255,.20)!important;
+ backdrop-filter:blur(18px) saturate(165%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(165%)!important
+}
+:where(button[type=submit],input[type=submit],.btn-primary,.button-primary,.primary-action,[data-variant="primary"]):not(.danger):not(.btn-danger):not([data-danger="true"]){
+ border-color:rgba(212,255,255,.48)!important;
+ background:linear-gradient(135deg,rgba(105,231,226,.82),rgba(95,174,245,.76))!important;
+ color:#04283a!important;
+ box-shadow:0 12px 30px rgba(44,188,205,.20),inset 0 1px 0 rgba(255,255,255,.58)!important
+}
+:where(.btn-secondary,.btn-ghost,.ghost,button.secondary,[data-variant="secondary"]){
+ background:linear-gradient(155deg,rgba(216,248,255,.11),rgba(128,192,223,.045))!important;
+ color:#d5f6ff!important
+}
+:where(button.danger,.btn-danger,.danger-btn,button[data-danger="true"]){
+ border-color:rgba(255,174,184,.46)!important;
+ background:linear-gradient(135deg,rgba(255,112,143,.76),rgba(224,117,139,.58))!important;
+ color:#fff5f7!important
+}
+:where(button,.btn,a.button,.button,[role=button]):active{transform:translateY(1px) scale(.985)!important}
+:where(button,.btn,a.button,.button,[role=button]):disabled,
+:where(button,.btn,a.button,.button,[role=button])[aria-disabled=true]{opacity:.52!important;filter:saturate(.55);cursor:not-allowed}
+:where(button,.btn,a.button,.button,[role=button]):focus-visible,
+:where(input,select,textarea):focus-visible{outline:2px solid rgba(160,247,255,.95)!important;outline-offset:3px!important}
+
+/* Text fields become softly inset glass without changing form behavior. */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){
+ min-height:44px;
+ border:1px solid rgba(184,232,247,.25)!important;
+ border-radius:16px!important;
+ background:rgba(1,17,31,.48)!important;
+ color:#ecfbff!important;
+ box-shadow:inset 0 2px 8px rgba(0,5,18,.18),inset 0 1px 0 rgba(255,255,255,.07)!important;
+ backdrop-filter:blur(16px)!important;
+ -webkit-backdrop-filter:blur(16px)!important
+}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea):focus{
+ border-color:rgba(146,246,245,.68)!important;
+ box-shadow:0 0 0 3px rgba(105,240,236,.13),inset 0 1px 0 rgba(255,255,255,.10)!important
+}
+:where(input,textarea)::placeholder{color:#a5c1ce!important}
+:where(input[type=checkbox],input[type=radio],input[type=range],progress){accent-color:#63e2df}
+
+/* Shared typography, badges, dividers, tables and data visualizations. */
+h1,h2,h3,h4{letter-spacing:-.035em!important}
+:where(.badge,.pill,.tag,.chip,.status,.status-badge){
+ border:1px solid rgba(184,241,248,.25)!important;
+ background:linear-gradient(135deg,rgba(119,239,235,.15),rgba(102,159,255,.10))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.12)
+}
+:where(.muted,.subtitle,.hint,.description,.secondary-text){color:#a8c4d1!important}
+:where(table,.table-wrap){max-width:100%;overflow-x:auto}
+table{border-collapse:separate!important;border-spacing:0!important;border-radius:18px;overflow:hidden}
+thead th{background:rgba(130,225,232,.12)!important;color:#d9fbff!important}
+th,td{border-color:rgba(184,232,247,.17)!important}
+tbody tr:hover td{background:rgba(128,235,238,.07)!important}
+:where(pre,.code-block){border:1px solid rgba(184,232,247,.20)!important;border-radius:18px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+:where(.modal-overlay,.overlay){background:rgba(0,9,20,.60)!important;backdrop-filter:blur(15px)!important;-webkit-backdrop-filter:blur(15px)!important}
+:where(.af-shell,.af-sidebar,.af-main,.af-panel,.af-card,.af-composer,.af-chat,.af-message,.af-mode,.af-toolbar){
+ border-color:rgba(184,232,247,.24)!important
+}
+
+/* Light Ocean Glass: keep the same depth and material, with readable ink. */
+body.light{
+ --oh-ios-glass-soft:rgba(255,255,255,.52);
+ --oh-ios-glass-raised:rgba(255,255,255,.72);
+ --oh-ios-glass-edge:rgba(20,113,145,.22);
+ --oh-ios-glass-edge-hot:rgba(10,144,166,.42);
+ --oh-ios-glass-shadow:0 20px 54px rgba(35,104,137,.13),inset 0 1px 0 rgba(255,255,255,.86);
+ --oh-ios-glass-shadow-raised:0 26px 70px rgba(35,104,137,.19),inset 0 1px 0 rgba(255,255,255,.94)
+}
+body.light :where(.card,.panel,.tile,.srv,.modal,.modal-content,.modal-box,.auth-card,.terms-box,.form-card,.content-card,.stat-card,.dashboard-card,.key-card,.chat-panel,.settings-card,.profile-card,.notification-card,.box,.glass,.glass-card,.section-card,.service-card,.product-card,.payment-card,.section,.drawer,.composer,.empty-card,.result,.dropdown-menu,.popover,.toast,.notification,.notification-item,.notification-toast,.alert-card,.context-menu,.command-menu,.sheet,.bottom-sheet,[role=dialog],[data-glass="panel"]){
+ border-color:var(--oh-ios-glass-edge)!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(225,247,255,.70))!important;
+ box-shadow:var(--oh-ios-glass-shadow)!important;
+ color:#092c42!important
+}
+body.light :where(nav,.nav,.navbar,.sidebar,.topbar,header.site-header,footer.site-footer,[role=navigation],[data-glass="navigation"]){
+ background:linear-gradient(155deg,rgba(255,255,255,.90),rgba(225,247,255,.78))!important;
+ border-color:rgba(20,113,145,.20)!important;
+ box-shadow:0 18px 48px rgba(35,104,137,.12),inset 0 1px 0 rgba(255,255,255,.96)!important
+}
+body.light :where(nav a,.nav a,.navbar a,.sidebar a,header.site-header a,[role=navigation] a){color:#124b68!important}
+body.light :where(nav a,.nav a,.navbar a,.sidebar a,[role=navigation] a)[aria-current=page],
+body.light :where(nav a,.nav a,.navbar a,.sidebar a,[role=navigation] a).active,
+body.light :where(nav a,.nav a,.navbar a,.sidebar a,[role=navigation] a).is-active{
+ background:linear-gradient(115deg,rgba(46,190,194,.19),rgba(85,143,237,.13))!important;
+ color:#08364d!important
+}
+body.light :where(button,.btn,input[type=submit],input[type=button],input[type=reset],a.button,.button,[role=button]):not(.danger):not(.btn-danger):not(.danger-btn):not([data-danger="true"]){
+ background:linear-gradient(155deg,rgba(255,255,255,.80),rgba(217,244,252,.64))!important;
+ border-color:rgba(22,119,150,.25)!important;
+ color:#0a3a53!important;
+ box-shadow:0 9px 22px rgba(35,104,137,.11),inset 0 1px 0 rgba(255,255,255,.96)!important
+}
+body.light :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){
+ background:rgba(255,255,255,.72)!important;color:#092c42!important;border-color:rgba(20,113,145,.24)!important
+}
+body.light :where(input,textarea)::placeholder{color:#537b8e!important}
+body.light :where(.badge,.pill,.tag,.chip,.status,.status-badge){color:#14526b!important;border-color:rgba(20,113,145,.20)!important}
+body.light{color-scheme:light}
+body.light :where(.muted,.subtitle,.hint,.description,.secondary-text){color:#456a7b!important}
+body.light a:hover{color:#064d6a!important}
+body.light :where(button[type=submit],input[type=submit],.btn-primary,.button-primary,.primary-action,[data-variant="primary"]):not(.danger):not(.btn-danger):not([data-danger="true"]){
+ background:linear-gradient(135deg,rgba(69,198,200,.80),rgba(105,160,235,.78))!important;
+ color:#06364b!important
+}
+body.light :where(button,.btn,a.button,.button,[role=button]):focus-visible,
+body.light :where(input,select,textarea):focus-visible{outline:2px solid #087f9e!important}
+
+
+/* Fine motion is optional; glass remains fully legible without supported blur. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ :where(.card,.panel,.tile,.modal,.auth-card,.content-card,.dashboard-card,.profile-card,.notification-card,.dropdown-menu,.popover,.toast,[role=dialog]){
+  background:rgba(8,34,54,.97)!important
+ }
+ body.light :where(.card,.panel,.tile,.modal,.auth-card,.content-card,.dashboard-card,.profile-card,.notification-card,.dropdown-menu,.popover,.toast,[role=dialog]){
+  background:rgba(245,252,255,.98)!important
+ }
+}
+@media(hover:hover) and (pointer:fine){
+ :where(.card,.panel,.tile,.content-card,.stat-card,.dashboard-card,.profile-card,.product-card,.glass-card,.notification-card,.toast):hover{
+  border-color:var(--oh-ios-glass-edge-hot)!important;
+  box-shadow:var(--oh-ios-glass-shadow-raised)!important;
+  transform:translateY(-2px)
+ }
+}
+@media(max-width:760px){
+ body{background-attachment:scroll!important}
+ :root{--oh-ios-glass-blur:22px;--oh-ios-glass-radius:21px}
+ :where(.card,.panel,.tile,.content-card,.stat-card,.dashboard-card,.profile-card,.product-card,.glass-card,.notification-card,.toast){border-radius:21px!important}
+ :where(nav,.nav,.navbar,.sidebar,.topbar,[role=navigation]){backdrop-filter:blur(22px) saturate(160%)!important;-webkit-backdrop-filter:blur(22px) saturate(160%)!important}
+ :where(button,.btn,a.button,.button,[role=button]){min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){
+ body::before{animation:none!important}
+ :where(button,.btn,a.button,.button,[role=button],nav a,.nav a,.navbar a,.sidebar a){transition:none!important}
+ :where(.card,.panel,.tile,.content-card,.stat-card,.dashboard-card,.profile-card,.product-card,.glass-card,.notification-card,.toast){transition:none!important;transform:none!important}
+}
+@media(prefers-contrast:more){
+ :root{--oh-ios-glass-edge:rgba(203,249,255,.48)}
+ :where(.muted,.subtitle,.hint,.description,.secondary-text){color:#c4e0ea!important}
+ :where(button,.btn,a.button,.button,[role=button]):focus-visible,
+ :where(input,select,textarea):focus-visible{outline:3px solid #d7ffff!important}
+}
+@media(forced-colors:active){
+ :where(button,.btn,input,select,textarea,a,[role=button]){forced-color-adjust:auto}
+ :where(button,.btn,a.button,.button,[role=button]):focus-visible,
+ :where(input,select,textarea):focus-visible{outline:2px solid Highlight!important}
+}
+
+
+/* OCEAN GLASS iOS — HIGH-REFRACTION MATERIAL PASS */
+:root{
+ --oh-ios-glass-surface:rgba(11,47,68,.42);
+ --oh-ios-glass-surface-raised:rgba(28,82,105,.48);
+ --oh-ios-glass-rim:rgba(211,250,255,.32);
+ --oh-ios-glass-specular:rgba(255,255,255,.30);
+ --oh-ios-glass-depth:0 26px 76px rgba(0,7,22,.34),0 4px 18px rgba(0,10,28,.16),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(91,215,241,.10);
+ --oh-ios-glass-pill:999px
+}
+body{
+ background-image:
+  radial-gradient(ellipse at 12% 0%,rgba(94,245,229,.25),transparent 30%),
+  radial-gradient(ellipse at 88% 9%,rgba(85,150,255,.24),transparent 31%),
+  radial-gradient(ellipse at 55% 95%,rgba(25,177,204,.20),transparent 40%),
+  linear-gradient(145deg,#020f1c 0%,#06304a 48%,#061626 100%)!important
+}
+body::before{
+ opacity:1!important;
+ filter:blur(46px) saturate(150%)!important;
+ animation-duration:36s!important
+}
+
+/* A clearer, lighter glass material with a bright upper rim and a deep lower edge. */
+:where(
+ .card,.panel,.tile,.srv,.modal,.modal-content,.modal-box,.auth-card,.terms-box,
+ .form-card,.content-card,.stat-card,.dashboard-card,.key-card,.chat-panel,
+ .settings-card,.profile-card,.notification-card,.box,.glass,.glass-card,
+ .section-card,.service-card,.product-card,.payment-card,.section,.drawer,
+ .composer,.empty-card,.result,.dropdown-menu,.popover,.toast,.toast-container,
+ .notification,.notification-item,.notification-toast,.alert-card,.context-menu,
+ .command-menu,.sheet,.bottom-sheet,[role=dialog],[data-glass="panel"],
+ .af-shell,.af-panel,.af-card,.af-composer,.af-chat,.af-mode,.af-toolbar
+){
+ border:1px solid var(--oh-ios-glass-rim)!important;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(223,255,255,.19),transparent 48%),
+  linear-gradient(138deg,rgba(174,238,250,.105),transparent 38%),
+  linear-gradient(145deg,rgba(16,67,91,.48),rgba(3,24,43,.56))!important;
+ box-shadow:var(--oh-ios-glass-depth)!important;
+ backdrop-filter:blur(34px) saturate(190%) contrast(108%)!important;
+ -webkit-backdrop-filter:blur(34px) saturate(190%) contrast(108%)!important
+}
+:where(.card,.panel,.tile,.content-card,.stat-card,.dashboard-card,.profile-card,.product-card,.glass-card,.notification-card,.toast){
+ outline:1px solid rgba(219,252,255,.035);
+ outline-offset:-3px
+}
+:where(.card,.panel,.tile,.content-card,.stat-card,.dashboard-card,.profile-card,.product-card,.glass-card,.notification-card,.toast):hover{
+ border-color:rgba(174,250,250,.54)!important;
+ box-shadow:0 30px 88px rgba(0,7,22,.40),0 0 42px rgba(68,215,225,.14),inset 0 1px 0 rgba(255,255,255,.33),inset 0 -1px 0 rgba(100,225,245,.15)!important
+}
+
+/* Capsule controls and floating tool groups. */
+:where(.top-actions,.toolbar,.action-bar,[data-glass="toolbar"]){
+ padding:5px!important;
+ border:1px solid rgba(216,250,255,.26)!important;
+ border-radius:var(--oh-ios-glass-pill)!important;
+ background:linear-gradient(145deg,rgba(222,252,255,.13),rgba(123,204,231,.045))!important;
+ box-shadow:0 12px 34px rgba(0,8,22,.20),inset 0 1px 0 rgba(255,255,255,.24)!important;
+ backdrop-filter:blur(28px) saturate(185%)!important;
+ -webkit-backdrop-filter:blur(28px) saturate(185%)!important
+}
+:where(.top-icon,.attach-btn,.close,.action){
+ border:1px solid rgba(212,248,255,.23)!important;
+ background:linear-gradient(145deg,rgba(228,252,255,.17),rgba(113,194,225,.055))!important;
+ color:#e2faff!important;
+ box-shadow:0 5px 16px rgba(0,8,22,.16),inset 0 1px 0 rgba(255,255,255,.24)!important;
+ backdrop-filter:blur(18px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(180%)!important
+}
+:where(.top-icon,.attach-btn,.close,.action):hover{
+ border-color:rgba(190,251,255,.55)!important;
+ background:rgba(155,235,247,.20)!important;
+ box-shadow:0 8px 22px rgba(0,8,22,.18),inset 0 1px 0 rgba(255,255,255,.34)!important
+}
+:where(.chip,.mode-select,.source,.pill,.badge,.tag){
+ border:1px solid rgba(198,244,252,.27)!important;
+ border-radius:var(--oh-ios-glass-pill)!important;
+ background:linear-gradient(145deg,rgba(213,250,255,.15),rgba(112,188,223,.055))!important;
+ color:#d9f7ff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.19),0 5px 16px rgba(0,8,24,.10)!important;
+ backdrop-filter:blur(18px) saturate(185%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(185%)!important
+}
+:where(.chip,.mode-select,.source):hover,
+:where(.chip,.mode-select).active{
+ border-color:rgba(171,250,247,.62)!important;
+ background:linear-gradient(130deg,rgba(100,232,226,.24),rgba(104,155,255,.18))!important;
+ color:#f3ffff!important;
+ box-shadow:0 8px 24px rgba(38,191,206,.16),inset 0 1px 0 rgba(255,255,255,.30)!important
+}
+
+/* Air Flow gets a deliberately layered, floating app-shell treatment. */
+.app{
+ gap:12px!important;
+ padding:12px!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(119,238,237,.07),transparent 45%),
+  transparent!important
+}
+.app>.sidebar{
+ border:1px solid rgba(200,246,255,.25)!important;
+ border-right:1px solid rgba(200,246,255,.25)!important;
+ border-radius:28px!important;
+ background:
+  linear-gradient(145deg,rgba(180,238,249,.09),transparent 38%),
+  linear-gradient(180deg,rgba(10,48,68,.54),rgba(2,19,36,.68))!important;
+ box-shadow:0 24px 70px rgba(0,6,20,.34),inset 0 1px 0 rgba(255,255,255,.22),inset -1px 0 0 rgba(172,240,249,.10)!important;
+ backdrop-filter:blur(38px) saturate(190%)!important;
+ -webkit-backdrop-filter:blur(38px) saturate(190%)!important;
+ overflow:hidden
+}
+.app>.main{min-width:0}
+.app .brand-mark{
+ border:1px solid rgba(220,255,255,.48)!important;
+ background:linear-gradient(145deg,rgba(232,255,255,.44),rgba(77,195,233,.18)),linear-gradient(145deg,#13abc0,#2869c6)!important;
+ box-shadow:0 12px 30px rgba(44,184,212,.28),inset 0 1px 0 rgba(255,255,255,.62)!important
+}
+.app .new-btn{
+ border:1px solid rgba(214,250,255,.36)!important;
+ border-radius:18px!important;
+ background:linear-gradient(145deg,rgba(221,252,255,.22),rgba(95,182,220,.08))!important;
+ box-shadow:0 10px 28px rgba(0,8,22,.20),inset 0 1px 0 rgba(255,255,255,.25)!important;
+ backdrop-filter:blur(24px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(24px) saturate(180%)!important
+}
+.app .nav button,.app .nav a{
+ border:1px solid transparent!important;
+ border-radius:15px!important;
+ background:transparent!important;
+ box-shadow:none!important
+}
+.app .nav button:hover,.app .nav a:hover{
+ border-color:rgba(189,246,255,.24)!important;
+ background:rgba(191,245,250,.10)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.11)!important
+}
+.app .nav button.active{
+ border-color:rgba(181,250,248,.34)!important;
+ background:linear-gradient(110deg,rgba(100,232,226,.22),rgba(104,155,255,.17))!important;
+ box-shadow:0 8px 24px rgba(0,8,22,.16),inset 0 1px 0 rgba(255,255,255,.22)!important
+}
+.app .topbar{
+ height:64px!important;
+ margin:3px 3px 0!important;
+ padding:9px 14px!important;
+ border:1px solid rgba(204,248,255,.26)!important;
+ border-radius:24px!important;
+ background:linear-gradient(145deg,rgba(195,242,250,.14),rgba(88,165,205,.055))!important;
+ box-shadow:0 18px 48px rgba(0,7,22,.22),inset 0 1px 0 rgba(255,255,255,.26)!important;
+ backdrop-filter:blur(34px) saturate(190%)!important;
+ -webkit-backdrop-filter:blur(34px) saturate(190%)!important
+}
+.app .model-picker,.app .top-search input,.app .mini-user{
+ border:1px solid rgba(205,247,255,.26)!important;
+ border-radius:17px!important;
+ background:linear-gradient(145deg,rgba(222,251,255,.13),rgba(92,176,212,.045))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 22px rgba(0,7,22,.10)!important;
+ backdrop-filter:blur(22px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(180%)!important
+}
+.app .welcome{position:relative}
+.app .welcome .eyebrow{
+ display:inline-flex;
+ align-items:center;
+ min-height:27px;
+ padding:5px 11px;
+ border:1px solid rgba(183,245,250,.27);
+ border-radius:999px;
+ background:linear-gradient(145deg,rgba(214,250,255,.15),rgba(94,178,218,.045));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.19);
+ backdrop-filter:blur(18px);
+ -webkit-backdrop-filter:blur(18px)
+}
+.app .welcome h1{
+ text-shadow:0 0 38px rgba(85,230,232,.20),0 12px 45px rgba(0,8,24,.20)!important
+}
+.app .empty-card{
+ border:1px solid rgba(212,249,255,.34)!important;
+ border-radius:30px!important;
+ background:
+  radial-gradient(ellipse at 18% 0%,rgba(220,255,255,.18),transparent 48%),
+  linear-gradient(145deg,rgba(181,239,250,.13),rgba(83,159,197,.045)),
+  rgba(5,34,54,.36)!important;
+ box-shadow:0 28px 80px rgba(0,7,22,.28),inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(94,208,232,.12)!important;
+ backdrop-filter:blur(36px) saturate(195%)!important;
+ -webkit-backdrop-filter:blur(36px) saturate(195%)!important
+}
+.app .empty-orb{
+ border:1px solid rgba(230,255,255,.55)!important;
+ background:radial-gradient(circle at 30% 22%,#eaffff 0%,#7de8ec 16%,#278fce 46%,#163a83 76%,#08213d 100%)!important;
+ box-shadow:0 0 0 7px rgba(156,237,244,.045),0 0 42px rgba(58,208,227,.42),inset 0 2px 10px rgba(255,255,255,.62),inset 0 -8px 18px rgba(0,17,55,.34)!important
+}
+.app .suggestion{
+ border:1px solid rgba(199,245,253,.25)!important;
+ border-radius:18px!important;
+ background:linear-gradient(145deg,rgba(211,248,255,.14),rgba(95,178,218,.045))!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 8px 24px rgba(0,8,22,.12)!important;
+ backdrop-filter:blur(20px) saturate(175%)!important;
+ -webkit-backdrop-filter:blur(20px) saturate(175%)!important
+}
+.app .suggestion:hover{
+ border-color:rgba(170,249,248,.55)!important;
+ background:linear-gradient(145deg,rgba(177,244,248,.22),rgba(112,164,240,.12))!important;
+ transform:translateY(-2px)
+}
+.app .bubble{
+ border:1px solid rgba(204,247,255,.28)!important;
+ border-radius:22px!important;
+ background:linear-gradient(145deg,rgba(204,246,255,.13),rgba(90,166,206,.045))!important;
+ box-shadow:0 12px 34px rgba(0,7,22,.17),inset 0 1px 0 rgba(255,255,255,.22)!important;
+ backdrop-filter:blur(26px) saturate(180%)!important;
+ -webkit-backdrop-filter:blur(26px) saturate(180%)!important
+}
+.app .message.user .bubble{
+ border-color:rgba(174,236,255,.34)!important;
+ background:linear-gradient(145deg,rgba(99,197,243,.36),rgba(73,119,213,.20))!important;
+ box-shadow:0 14px 38px rgba(10,73,151,.22),inset 0 1px 0 rgba(255,255,255,.28)!important
+}
+.app .composer{
+ border:1px solid rgba(215,250,255,.38)!important;
+ border-radius:27px!important;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(222,255,255,.17),transparent 50%),
+  linear-gradient(145deg,rgba(181,239,250,.15),rgba(66,142,187,.055)),
+  rgba(3,28,47,.38)!important;
+ box-shadow:0 28px 78px rgba(0,7,22,.34),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -1px 0 rgba(98,214,237,.16)!important;
+ backdrop-filter:blur(38px) saturate(195%)!important;
+ -webkit-backdrop-filter:blur(38px) saturate(195%)!important
+}
+.app .composer .send-btn{
+ width:43px!important;height:43px!important;
+ border:1px solid rgba(228,255,255,.62)!important;
+ border-radius:16px!important;
+ background:linear-gradient(145deg,rgba(224,255,255,.60),rgba(105,210,239,.26)),linear-gradient(135deg,#22aeca,#326fd4)!important;
+ color:#f3ffff!important;
+ box-shadow:0 10px 28px rgba(32,161,204,.30),inset 0 1px 0 rgba(255,255,255,.70)!important
+}
+.app .composer .mode-select{
+ border:1px solid transparent!important;
+ border-radius:999px!important;
+ background:transparent!important;
+ box-shadow:none!important
+}
+.app .composer .mode-select.active{
+ border-color:rgba(194,249,251,.36)!important;
+ background:linear-gradient(145deg,rgba(201,249,251,.20),rgba(104,169,235,.12))!important;
+ color:#edffff!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.23),0 5px 18px rgba(0,8,24,.11)!important
+}
+.app .overlay{backdrop-filter:blur(18px) saturate(130%)!important;-webkit-backdrop-filter:blur(18px) saturate(130%)!important}
+.app .drawer{
+ border-left:1px solid rgba(205,248,255,.30)!important;
+ background:linear-gradient(145deg,rgba(20,71,93,.82),rgba(3,25,44,.90))!important;
+ box-shadow:-30px 0 90px rgba(0,6,22,.40),inset 1px 0 0 rgba(255,255,255,.14)!important;
+ backdrop-filter:blur(40px) saturate(190%)!important;
+ -webkit-backdrop-filter:blur(40px) saturate(190%)!important
+}
+
+/* Readable daylight material when the app toggles its light appearance. */
+body.light .app>.sidebar{
+ background:linear-gradient(145deg,rgba(255,255,255,.68),rgba(221,246,255,.52))!important;
+ border-color:rgba(18,115,147,.22)!important;
+ box-shadow:0 24px 70px rgba(35,104,137,.14),inset 0 1px 0 rgba(255,255,255,.88)!important
+}
+body.light .app .topbar,body.light .app .composer,body.light .app .empty-card,
+body.light .app .suggestion,body.light .app .bubble,body.light .app .model-picker,
+body.light .app .mini-user{
+ background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(219,245,252,.58))!important;
+ border-color:rgba(20,113,145,.24)!important;
+ color:#0b3449!important;
+ box-shadow:0 18px 48px rgba(35,104,137,.13),inset 0 1px 0 rgba(255,255,255,.94)!important
+}
+body.light .app .welcome h1{color:#0b3449!important;text-shadow:none!important}
+body.light .app .welcome p,body.light .app .bubble{color:#173f54!important}
+body.light .app .nav button,body.light .app .nav a{color:#24566b!important}
+body.light .app .nav button.active{background:linear-gradient(110deg,rgba(51,189,194,.23),rgba(94,153,231,.15))!important;color:#08384e!important}
+body.light .app .composer .send-btn{color:#fff!important}
+body.light .app .composer .mode-select{color:#315f73!important}
+body.light .app .composer .mode-select.active{color:#0a465d!important}
+
+/* Performance, touch comfort and safe fallbacks. */
+@media(max-width:900px){
+ .app{gap:8px!important;padding:8px!important}
+ .app>.sidebar{border-radius:23px!important}
+ .app .topbar{margin:2px 2px 0!important}
+}
+@media(max-width:760px){
+ :root{--oh-ios-glass-blur:24px}
+ .app>.sidebar{border-radius:22px!important}
+ .app .topbar{border-radius:20px!important}
+ .app .composer{border-radius:23px!important}
+}
+@media(prefers-reduced-transparency:reduce){
+ :where(.card,.panel,.tile,.modal,.auth-card,.content-card,.dashboard-card,.profile-card,.notification-card,.dropdown-menu,.popover,.toast,[role=dialog],.app>.sidebar,.app .topbar,.app .composer){
+  background:rgba(7,35,54,.94)!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important
+ }
+}
+
 </style>`;
 
 export function injectOceanLiquidGlassTheme(html) {
@@ -11666,7 +12196,7 @@ function injectFestivityTheme(html, config) {
     return result;
 }
 
-export async function applySecurityHeaders(response, festivityConfig = null) {
+export async function applySecurityHeaders(response, festivityConfig = null, env = null) {
     const headers = new Headers(response.headers);
     const contentType = headers.get('Content-Type') || '';
     let body = response.body;
@@ -11677,7 +12207,8 @@ export async function applySecurityHeaders(response, festivityConfig = null) {
             const textBody = await response.text();
             const looksLikeHtml = /^(?:\uFEFF)?\s*(?:<!doctype\s+html|<html\b)/i.test(textBody);
             if (contentType.toLowerCase().includes('text/html') || looksLikeHtml) {
-                body = injectFestivityTheme(injectOceanLiquidGlassTheme(textBody), festivityConfig);
+                const themedHtml = injectFestivityTheme(injectOceanLiquidGlassTheme(textBody), festivityConfig);
+                body = isPaymentsEnabled(env) ? themedHtml : injectNoPaymentsUi(themedHtml);
                 headers.set('Content-Type', 'text/html; charset=utf-8');
                 headers.delete('Content-Length');
                 headers.delete('content-length');
@@ -11690,18 +12221,21 @@ export async function applySecurityHeaders(response, festivityConfig = null) {
     // IMPORTANTE CSP3: si hay nonce o hash, 'unsafe-inline' se IGNORA.
     // Por eso NO usamos nonce aquí: el app tiene scripts inline legítimos
     // y scripts externos en 'self' (/air-flow/app.js).
+    const paypalScriptSources = isPaymentsEnabled(env) ? ' https://www.paypal.com https://www.paypalobjects.com' : '';
+    const paypalConnectSources = isPaymentsEnabled(env) ? ' https://api-m.paypal.com https://api-m.sandbox.paypal.com' : '';
+    const paypalFrameSources = isPaymentsEnabled(env) ? ' https://www.paypal.com' : '';
     headers.set('Content-Security-Policy-Report-Only', [
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
         "frame-ancestors 'none'",
         "form-action 'self'",
-        "script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.paypal.com https://www.paypalobjects.com",
+        "script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com" + paypalScriptSources,
         "style-src 'self' https://fonts.googleapis.com",
         "img-src 'self' data: blob: https:",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://openrouter.ai https://api.openrouter.ai https://api-m.paypal.com https://api-m.sandbox.paypal.com https://api.brevo.com",
-        "frame-src 'self' https://www.paypal.com",
+        "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://openrouter.ai https://api.openrouter.ai https://api.brevo.com" + paypalConnectSources,
+        "frame-src 'self'" + paypalFrameSources,
         "media-src 'self' blob:",
         "worker-src 'self' blob:",
         "upgrade-insecure-requests"
@@ -11712,14 +12246,14 @@ export async function applySecurityHeaders(response, festivityConfig = null) {
         "object-src 'none'",
         "frame-ancestors 'none'",
         "form-action 'self'",
-        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.paypal.com https://www.paypalobjects.com",
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com" + paypalScriptSources,
         "script-src-attr 'unsafe-inline'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "style-src-attr 'unsafe-inline'",
         "img-src 'self' data: blob: https:",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://openrouter.ai https://api.openrouter.ai https://api-m.paypal.com https://api-m.sandbox.paypal.com https://api.brevo.com",
-        "frame-src 'self' https://www.paypal.com",
+        "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://openrouter.ai https://api.openrouter.ai https://api.brevo.com" + paypalConnectSources,
+        "frame-src 'self'" + paypalFrameSources,
         "media-src 'self' blob:",
         "worker-src 'self' blob:",
         "upgrade-insecure-requests"
@@ -11749,7 +12283,7 @@ export default {
             if (responseType.includes('text/html') || !responseType || responseType.startsWith('text/plain')) {
                 try { festivityConfig = await env.STATS.get(FESTIVITY_STORAGE_KEY, 'json'); } catch (_) {}
             }
-            const securedResponse = await applySecurityHeaders(response, festivityConfig);
+            const securedResponse = await applySecurityHeaders(response, festivityConfig, env);
             const requestPath = new URL(request.url).pathname;
             return await injectAppUpdateNotice(securedResponse, request.method === 'GET' && !isPublicRoute(requestPath));
         } catch (error) {

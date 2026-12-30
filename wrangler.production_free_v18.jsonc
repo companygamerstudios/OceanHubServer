@@ -1,0 +1,63 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "oceanhub-free",
+  "main": "OceanHub_SECURITY_PATCHED_FINAL_v18.js",
+  "compatibility_date": "2026-09-27",
+  "vars": {
+    "BASE_URL": "https://oceanhub-free.yoelenmanuelzorrilla.workers.dev",
+    "ADMIN_REQUIRE_2FA": "true",
+    "SENDER_NAME": "Ocean Hub",
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    "OPENROUTER_MODEL": "openrouter/free",
+    "GEMINI_IMAGE_MODEL": "gemini-2.0-flash-preview-image-generation",
+    "AF_EXTRA_MODELS": "[]",
+    "AF_IMAGE_PROVIDER": "stablehorde",
+    "FEATURE_PAYMENTS_ENABLED": "false"
+  },
+  "kv_namespaces": [
+    {
+      "binding": "STATS",
+      "id": "1cf0ffb0625b4852820af0696d71d6c5"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "KV_LOCKER",
+        "class_name": "KVLocker"
+      }
+    ]
+  },
+  "exports": {
+    "KVLocker": {
+      "type": "durable-object",
+      "storage": "sqlite"
+    }
+  },
+  "keep_vars": true,
+  "secrets": {
+    "required": [
+      "DYNAMIC_KEY_ENCRYPTION_SECRET",
+      "DYNAMIC_KEY_INDEX_SECRET",
+      "ADMIN_SECOND_PIN",
+      "TOTP_SECRET",
+      "HMAC_SECRET_CURRENT",
+      "BREVO_API_KEY",
+      "GEMINI_API_KEY",
+      "OPENROUTER_API_KEY",
+      "STABLE_HORDE_API_KEY",
+      "GOOGLE_CLIENT_SECRET",
+      "DISCORD_CLIENT_SECRET"
+    ]
+  },
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        {
+          "name": "KV_LOCKER",
+          "class_name": "KVLocker"
+        }
+      ]
+    }
+  }
+}

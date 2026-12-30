@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
 const target = String(process.argv[2] || '').toLowerCase();
-if (!['production', 'staging'].includes(target)) {
-  console.error('Uso: node preflight_deploy_v18.mjs production|staging');
+if (!['production', 'production-free', 'staging'].includes(target)) {
+  console.error('Uso: node preflight_deploy_v18.mjs production|production-free|staging');
   process.exit(2);
 }
 
@@ -16,7 +16,7 @@ if (process.env.WORKERS_CI === '1' && process.env.WORKERS_CI_BRANCH !== 'main') 
   console.error(`\n⛔ Despliegue de producción bloqueado: Workers Builds branch "${branch}" no es main. Usa un comando Preview aislado para ramas de prueba.`);
   process.exit(1);
 }
-const configPath = target === 'production' ? 'wrangler.production_v18.jsonc' : 'wrangler.staging.jsonc';
+const configPath = target === 'production' ? 'wrangler.production_v18.jsonc' : target === 'production-free' ? 'wrangler.production_free_v18.jsonc' : 'wrangler.staging.jsonc';
 if (!existsSync(configPath)) {
   console.error(`Falta ${configPath}. Para staging, copia wrangler.staging.template_v18.jsonc y sustituye el ID de KV y la URL.`);
   process.exit(2);
@@ -27,14 +27,24 @@ catch (error) { console.error(`No pude leer ${configPath}: ${error.message}`); p
 const errors = [];
 if (!existsSync(config.main || '')) errors.push(`No existe el archivo main: ${config.main}`);
 if (!config.vars?.BASE_URL || !/^https:\/\//i.test(config.vars.BASE_URL)) errors.push('BASE_URL debe ser una URL HTTPS absoluta.');
-const expectedMode = target === 'production' ? 'live' : 'sandbox';
-if (config.vars?.PAYPAL_MODE !== expectedMode) errors.push(`PAYPAL_MODE debe ser exactamente ${expectedMode} en ${target}.`);
+const expectedMode = target === 'staging' ? 'sandbox' : 'live';
+if (target !== 'production-free' && config.vars?.PAYPAL_MODE !== expectedMode) errors.push(`PAYPAL_MODE debe ser exactamente ${expectedMode} en ${target}.`);
+if (target === 'production' && config.vars?.FEATURE_PAYMENTS_ENABLED !== 'true') errors.push('La edición de pagos de producción debe declarar FEATURE_PAYMENTS_ENABLED=true.');
+if (target === 'production-free' && config.vars?.FEATURE_PAYMENTS_ENABLED !== 'false') errors.push('La edición sin pagos debe declarar FEATURE_PAYMENTS_ENABLED=false.');
 if (!config.kv_namespaces?.some(item => item.binding === 'STATS' && /^[a-f0-9]{32}$/i.test(item.id || '') && !/^0+$/.test(item.id))) {
   errors.push('STATS necesita un ID de namespace KV real de 32 caracteres hexadecimales, no un marcador ni el ID local ficticio.');
 }
 if (target === 'production') {
   if (config.name !== 'oceanhud') errors.push('El nombre de producción no coincide con oceanhud; no despliego una configuración con otro nombre accidental.');
   if (config.vars?.BASE_URL !== 'https://oceanhud.yoelenmanuelzorrilla.workers.dev') errors.push('La BASE_URL de producción cambió; verifica el hostname antes de desplegar.');
+} else if (target === 'production-free') {
+  if (config.name !== 'oceanhub-free') errors.push('El nombre del Worker sin pagos debe ser oceanhub-free.');
+  if (config.vars?.BASE_URL !== 'https://oceanhub-free.yoelenmanuelzorrilla.workers.dev') errors.push('La BASE_URL de la edición sin pagos no coincide con su hostname aislado.');
+  if (config.secrets?.required?.some(name => ['PAYPAL_SECRET', 'PAYPAL_WEBHOOK_ID'].includes(name))) errors.push('La edición sin pagos no debe requerir secretos de PayPal.');
+  const prod = JSON.parse(readFileSync('wrangler.production_v18.jsonc', 'utf8'));
+  const prodKV = prod.kv_namespaces?.find(item => item.binding === 'STATS')?.id;
+  const freeKV = config.kv_namespaces?.find(item => item.binding === 'STATS')?.id;
+  if (prodKV && freeKV !== prodKV) errors.push('Las dos ediciones deben compartir STATS para mantener las mismas cuentas y perfiles.');
 } else {
   if (!/^oceanhub-staging/.test(config.name || '')) errors.push('El nombre del Worker de staging debe distinguirse de producción.');
   if (String(config.vars?.BASE_URL || '').includes('oceanhud.yoelenmanuelzorrilla.workers.dev')) errors.push('Staging no puede apuntar al hostname de producción.');

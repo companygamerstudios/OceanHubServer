@@ -10,7 +10,8 @@
     "SENDER_NAME": "Ocean Hub Local",
     "GEMINI_MODEL": "gemini-2.5-flash",
     "OPENROUTER_MODEL": "openrouter/free",
-    "AF_EXTRA_MODELS": "[]"
+    "AF_EXTRA_MODELS": "[]",
+    "FEATURE_PAYMENTS_ENABLED": "true"
   },
   "kv_namespaces": [
     {
