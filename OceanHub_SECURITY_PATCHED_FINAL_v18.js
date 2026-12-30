@@ -1,5 +1,6 @@
 import { handleOceanSuiteRoute, getVerifiedBadge, renderVerifiedBadge } from './ocean-suite.js';
 import { handleDownloadCenterRoute, injectAppUpdateNotice } from './download-center.js';
+import { isPaymentsEnabled, isPaymentRelatedPath, injectNoPaymentsUi } from './edition-policy.js';
 
 // ==========================================================
 // 🌊 OCEAN HUB V29.1 — SOCIAL + editar perfil (bio/avatar) + notificaciones
@@ -36,6 +37,7 @@ const RESET_TOKEN_TTL = 1800;
 const EMAIL_VERIFICATION_TTL = 86400; // 24 h; token use requires a POST password set.
 
 export function getPayPalMode(env) {
+    if (!isPaymentsEnabled(env)) throw new Error('Los pagos están deshabilitados en esta edición de OceanHub.');
     // Fail closed: never silently switch a misconfigured environment to live payments.
     const mode = String(env?.PAYPAL_MODE || '').trim().toLowerCase();
     if (mode !== 'sandbox' && mode !== 'live') {
@@ -4136,8 +4138,9 @@ async function handleProfile(env, request) {
     }
 
     const user = auth.user;
-    const { compras } = await getCompras(env, 100, 0, { email: user.email });
-    const suscripcion = await getSuscripcionUsuario(env, user.email);
+    const paymentsEnabled = isPaymentsEnabled(env);
+    const { compras } = paymentsEnabled ? await getCompras(env, 100, 0, { email: user.email }) : { compras: [] };
+    const suscripcion = paymentsEnabled ? await getSuscripcionUsuario(env, user.email) : null;
     const referidos = await getReferidosDe(env, user.email);
     const comisiones = await getComisionesDe(env, user.email);
     const loginHistory = await getLoginHistory(env, user.email, 20);
@@ -4400,15 +4403,7 @@ async function handleProfile(env, request) {
             </div>
             ${adminLink}
 
-            <div class="section">
-                <h2>📅 Suscripción</h2>
-                ${suscripcionHtml}
-            </div>
-
-            <div class="section">
-                <h2>🎮 Mis DLCs comprados</h2>
-                ${comprasHtml}
-            </div>
+            ${paymentsEnabled ? `<div class="section"><h2>📅 Suscripción</h2>${suscripcionHtml}</div><div class="section"><h2>🎮 Mis DLCs comprados</h2>${comprasHtml}</div>` : ''}
 
             <div class="section">
                 <h2>🔗 Mis referidos</h2>
@@ -11100,6 +11095,10 @@ export async function workerFetch(request, env) {
         const url = new URL(request.url);
         const path = url.pathname;
 
+        if (!isPaymentsEnabled(env) && isPaymentRelatedPath(path)) {
+            return jsonResponse({ error: 'Esta edición de OceanHub no ofrece funciones de pagos.', code: 'PAYMENTS_DISABLED' }, 404);
+        }
+
         if (getCookieValue(request, 'session_token') && isCrossSiteMutation(request, url)) {
             return jsonResponse({ error: 'Solicitud cross-site bloqueada' }, 403);
         }
@@ -11666,7 +11665,7 @@ function injectFestivityTheme(html, config) {
     return result;
 }
 
-export async function applySecurityHeaders(response, festivityConfig = null) {
+export async function applySecurityHeaders(response, festivityConfig = null, env = null) {
     const headers = new Headers(response.headers);
     const contentType = headers.get('Content-Type') || '';
     let body = response.body;
@@ -11677,7 +11676,8 @@ export async function applySecurityHeaders(response, festivityConfig = null) {
             const textBody = await response.text();
             const looksLikeHtml = /^(?:\uFEFF)?\s*(?:<!doctype\s+html|<html\b)/i.test(textBody);
             if (contentType.toLowerCase().includes('text/html') || looksLikeHtml) {
-                body = injectFestivityTheme(injectOceanLiquidGlassTheme(textBody), festivityConfig);
+                const themedHtml = injectFestivityTheme(injectOceanLiquidGlassTheme(textBody), festivityConfig);
+                body = isPaymentsEnabled(env) ? themedHtml : injectNoPaymentsUi(themedHtml);
                 headers.set('Content-Type', 'text/html; charset=utf-8');
                 headers.delete('Content-Length');
                 headers.delete('content-length');
@@ -11749,7 +11749,7 @@ export default {
             if (responseType.includes('text/html') || !responseType || responseType.startsWith('text/plain')) {
                 try { festivityConfig = await env.STATS.get(FESTIVITY_STORAGE_KEY, 'json'); } catch (_) {}
             }
-            const securedResponse = await applySecurityHeaders(response, festivityConfig);
+            const securedResponse = await applySecurityHeaders(response, festivityConfig, env);
             const requestPath = new URL(request.url).pathname;
             return await injectAppUpdateNotice(securedResponse, request.method === 'GET' && !isPublicRoute(requestPath));
         } catch (error) {
