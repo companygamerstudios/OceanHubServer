@@ -29,10 +29,10 @@ export function injectNoPaymentsUi(html) {
     'a[href="/suscribirse"],a[href="/sell"],a[href="/ocean/market"],',
     'a[href^="/invoice/"],a[href^="/paypal/"],a[href="/comprar-pack"],',
     'a[href="/solicitar-retiro"],a[href="/admin/compras"],a[href="/admin/ingresos"],',
-    'a[href="/admin/sellers"],a[href="/admin/resellers"],.product-card,.payment-card,.pricing-card,.shop-card,.subscription-card,.checkout-card{display:none!important}',
+    'a[href="/admin/sellers"],a[href="/admin/resellers"],a[href^="/admin/resellers/"],a[href="/admin/hacer-reseller"],a[href="/admin/asignar-claves"],a[href^="/ocean/sellers/"],.product-card,.payment-card,.pricing-card,.shop-card,.subscription-card,.checkout-card{display:none!important}',
     '</style>',
     '<script data-ocean-no-payments-edition>(function(){',
-    'var paths=["/shop","/pay","/dlc","/suscribirse","/sell","/ocean/market","/comprar-pack","/solicitar-retiro","/admin/compras","/admin/ingresos","/admin/sellers","/admin/resellers"];',
+    'var paths=["/shop","/pay","/dlc","/suscribirse","/sell","/ocean/market","/comprar-pack","/solicitar-retiro","/admin/compras","/admin/ingresos","/admin/sellers","/admin/resellers","/admin/hacer-reseller","/admin/asignar-claves"];',
     'function hidePaymentLinks(){document.querySelectorAll("a[href]").forEach(function(a){var href=a.getAttribute("href")||"";if(paths.indexOf(href.split("?")[0])!==-1||href.indexOf("/invoice/")===0||href.indexOf("/paypal/")===0){var item=a.closest("li")||a;item.hidden=true;item.setAttribute("aria-hidden","true");}});}',
     'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hidePaymentLinks,{once:true});else hidePaymentLinks();',
     '})();</script>'
