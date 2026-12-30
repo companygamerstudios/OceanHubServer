@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { readFile } from 'node:fs/promises';
+import { readFile, readFileSync } from 'node:fs';
 import worker, { getPayPalMode, safeCsvCell, KVLocker, encryptBackupPayload, decryptBackupPayload } from '../OceanHub_SECURITY_PATCHED_FINAL_v18.js';
 
 const source = await readFile(new URL('../OceanHub_SECURITY_PATCHED_FINAL_v18.js', import.meta.url), 'utf8');
@@ -465,3 +465,16 @@ test('backup restore remains opt-in, encrypted, R2-backed and additive only', ()
   assert.match(source, /never deletes|nunca borra/i);
 });
 
+
+test('Ocean Glass premium system is globally injected and app fallback shares the material', () => {
+  const source = readFileSync(new URL('../OceanHub_SECURITY_PATCHED_FINAL_v18.js', import.meta.url), 'utf8');
+  const appStyles = readFileSync(new URL('../apps/oceanhub-app/src/styles.css', import.meta.url), 'utf8');
+  assert.match(source, /HIGH-REFRACTION MATERIAL PASS/);
+  assert.match(source, /prefers-reduced-transparency:reduce/);
+  assert.match(source, /prefers-contrast:more/);
+  assert.match(source, /\.app \.composer/);
+  assert.match(source, /\.app \.bubble/);
+  assert.match(appStyles, /backdrop-filter: blur\(24px\)/);
+  assert.match(appStyles, /prefers-reduced-motion: reduce/);
+  assert.match(appStyles, /prefers-reduced-transparency:reduce/);
+});
