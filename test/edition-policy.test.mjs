@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { workerFetch } from "../OceanHub_SECURITY_PATCHED_FINAL_v18.js";
+import { workerFetch, applySecurityHeaders } from "../OceanHub_SECURITY_PATCHED_FINAL_v18.js";
 import {
   isPaymentsEnabled,
   isPaymentRelatedPath,
@@ -44,4 +44,17 @@ test("Worker rejects payment routes server-side in the Free edition", async () =
     const body = await response.json();
     assert.equal(body.code, "PAYMENTS_DISABLED", path);
   }
+});
+
+test("Free edition CSP excludes PayPal origins", async () => {
+  const response = await applySecurityHeaders(
+    new Response("<!doctype html><html><head></head><body>OceanHub</body></html>", {
+      headers: { "Content-Type": "text/html; charset=utf-8" }
+    }),
+    null,
+    { FEATURE_PAYMENTS_ENABLED: "false" }
+  );
+  const csp = response.headers.get("Content-Security-Policy") || "";
+  assert.doesNotMatch(csp, /paypal/i);
+  assert.match(await response.text(), /ocean-no-payments-edition/);
 });
