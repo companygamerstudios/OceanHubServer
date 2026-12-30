@@ -2149,7 +2149,7 @@ async function handlePrivacidad(env) {
     <h2>2. Datos que recopilamos</h2>
     <ul>
         <li><strong>Datos de registro:</strong> correo electrónico, nombre de usuario y contraseña (almacenada siempre cifrada mediante PBKDF2).</li>
-        <li><strong>Datos de uso:</strong> dirección IP, agente de usuario (User-Agent), fecha y hora de acceso, historial de inicios de sesión, acciones realizadas en la cuenta (compras, canjes, cambios de perfil).</li>
+        <li><strong>Datos de uso:</strong> dirección IP, agente de usuario (User-Agent), fecha y hora de acceso, historial de inicios de sesión, acciones realizadas en la cuenta (${paymentsEnabled ? 'compras, ' : ''}canjes, cambios de perfil).</li>
         ${paymentsEnabled ? '<li><strong>Datos de pago:</strong> gestionados exclusivamente por PayPal. No almacenamos datos de tarjetas bancarias.</li>' : ''}
         <li><strong>Cookies:</strong> utilizamos cookies técnicas y analíticas para el correcto funcionamiento del sitio.</li>
     </ul>
@@ -2256,7 +2256,7 @@ async function handleTerminos(env) {
     ${paymentsEnabled ? '<p>Los revendedores autorizados adquieren packs de claves a precio reducido y pueden revenderlas. Deben respetar los precios mínimos y no realizar publicidad engañosa. Ocean Hub puede revocar el rol de revendedor en cualquier momento.</p>' : ''}
 
     <h2>10. Limitación de responsabilidad</h2>
-    <p>Ocean Hub no se responsabiliza del mal uso de las claves por parte del Usuario, ni de bloqueos realizados por plataformas de terceros. La responsabilidad máxima se limita al importe abonado por el producto.</p>
+    <p>Ocean Hub no se responsabiliza del mal uso de las claves por parte del Usuario, ni de bloqueos realizados por plataformas de terceros. ${paymentsEnabled ? 'La responsabilidad máxima se limita al importe abonado por el producto.' : 'La responsabilidad se limita en todo caso al máximo permitido por la legislación aplicable.'}</p>
 
     <h2>11. Modificaciones</h2>
     <p>Podemos modificar estos Términos en cualquier momento. Se recomienda revisarlos periódicamente. El uso continuado del servicio implica la aceptación de las nuevas condiciones.</p>
@@ -4400,7 +4400,7 @@ async function handleProfile(env, request) {
             <div>
                 <p><strong>Código de referido:</strong> <span class="referral-code" id="referralCode">${escapeHTML(user.referral_code)}</span>
                 <button type="button" id="copyReferralBtn" style="margin-left:8px;background:#00ccff;border:none;color:#0a1a2b;padding:4px 12px;border-radius:20px;cursor:pointer;">📋 Copiar</button></p>
-                <p style="font-size:0.9rem; color:#88aacc;">Comparte este código para que otros te referencien y ganes comisiones.</p>
+                <p style="font-size:0.9rem; color:#88aacc;">${paymentsEnabled ? 'Comparte este código para que otros te referencien y ganes comisiones.' : 'Comparte este código para que otros te encuentren en OceanHub.'}</p>
             </div>
             ${adminLink}
 
