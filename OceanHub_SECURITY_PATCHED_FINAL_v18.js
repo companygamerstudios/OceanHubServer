@@ -2165,7 +2165,7 @@ async function handlePrivacidad(env) {
 
     <h2>6. Destinatarios</h2>
     <p>Tus datos pueden ser tratados por ${paymentsEnabled ? 'proveedores de pago (PayPal), ' : ''}correo electrónico (Brevo), infraestructura (Cloudflare), y autoridades competentes cuando la ley lo exija.</p>
-    <p><strong>Funciones de inteligencia artificial:</strong> cuando usas Air Flow, el texto de tus prompts, el contexto necesario de la conversación y el contenido de archivos o imágenes que envíes pueden transmitirse, según la función y configuración activa, a Google Gemini, OpenRouter o Stable Horde para generar una respuesta o imagen. OpenRouter puede enrutar solicitudes al modelo elegido. No envíes contraseñas, claves de acceso, datos de pago ni información confidencial. Consulta también las políticas de cada proveedor de IA para conocer sus prácticas de tratamiento y conservación.</p>
+    <p><strong>Funciones de inteligencia artificial:</strong> cuando usas Air Flow, el texto de tus prompts, el contexto necesario de la conversación y el contenido de archivos o imágenes que envíes pueden transmitirse, según la función y configuración activa, a Google Gemini, OpenRouter o Stable Horde para generar una respuesta o imagen. OpenRouter puede enrutar solicitudes al modelo elegido. No envíes contraseñas, claves de acceso, ${paymentsEnabled ? 'datos de pago ni ' : ''}información confidencial. Consulta también las políticas de cada proveedor de IA para conocer sus prácticas de tratamiento y conservación.</p>
 
     <h2>7. Tus derechos</h2>
     <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a nuestro correo de contacto. También tienes derecho a presentar una reclamación ante la autoridad de protección de datos de tu país.</p>
@@ -2247,13 +2247,12 @@ async function handleTerminos(env) {
     <p>El Usuario se compromete a NO: (a) revender claves sin autorización; (b) usar el servicio para actividades ilegales; (c) intentar vulnerar la seguridad; (d) acosar o amenazar a otros usuarios; (e) crear múltiples cuentas para abusar del sistema de referidos.</p>
 
     <h2>7. Suspensión y cancelación</h2>
-    <p>Nos reservamos el derecho de suspender o cancelar cuentas que incumplan estos Términos, sin previo aviso y sin derecho a reembolso. También podemos bloquear claves vinculadas a actividades fraudulentas.</p>
+    <p>Nos reservamos el derecho de suspender o cancelar cuentas que incumplan estos Términos, sin previo aviso${paymentsEnabled ? ' y sin derecho a reembolso' : ''}. También podemos bloquear claves vinculadas a actividades fraudulentas.</p>
 
     <h2>8. Programa de referidos</h2>
-    <p>Los usuarios pueden invitar a otras personas mediante su código de referido. ${paymentsEnabled ? 'Las comisiones se acreditan según las condiciones vigentes y pueden ser modificadas.' : 'Esta edición no acredita comisiones monetarias por referidos.'} No se permite el autofraude (referirse a sí mismo o crear cuentas falsas).</p>
+    <p>Los usuarios pueden invitar a otras personas mediante su código de referido. ${paymentsEnabled ? 'Las comisiones se acreditan según las condiciones vigentes y pueden ser modificadas.' : 'Los códigos de invitación ayudan a que nuevos usuarios descubran OceanHub.'} No se permite el autofraude (referirse a sí mismo o crear cuentas falsas).</p>
 
-    <h2>9. Revendedores</h2>
-    ${paymentsEnabled ? '<p>Los revendedores autorizados adquieren packs de claves a precio reducido y pueden revenderlas. Deben respetar los precios mínimos y no realizar publicidad engañosa. Ocean Hub puede revocar el rol de revendedor en cualquier momento.</p>' : ''}
+    ${paymentsEnabled ? '<h2>9. Revendedores</h2><p>Los revendedores autorizados adquieren packs de claves a precio reducido y pueden revenderlas. Deben respetar los precios mínimos y no realizar publicidad engañosa. Ocean Hub puede revocar el rol de revendedor en cualquier momento.</p>' : ''}
 
     <h2>10. Limitación de responsabilidad</h2>
     <p>Ocean Hub no se responsabiliza del mal uso de las claves por parte del Usuario, ni de bloqueos realizados por plataformas de terceros. ${paymentsEnabled ? 'La responsabilidad máxima se limita al importe abonado por el producto.' : 'La responsabilidad se limita en todo caso al máximo permitido por la legislación aplicable.'}</p>
