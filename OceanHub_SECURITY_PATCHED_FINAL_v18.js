@@ -2136,6 +2136,7 @@ function getLegalFooter() {
 // ==================================================
 
 async function handlePrivacidad(env) {
+    const paymentsEnabled = isPaymentsEnabled(env);
     const html = `
     <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Política de Privacidad - Ocean Hub</title>
     <style>body{background:#0a1a2b;color:#e0f0ff;font-family:'Segoe UI',sans-serif;padding:40px 20px;line-height:1.7;max-width:900px;margin:0 auto;}h1{color:#00ccff;}h2{color:#88ddff;margin-top:30px;}a{color:#00ccff;}.back{display:inline-block;margin-top:30px;padding:10px 20px;background:#00ccff;color:#0a1a2b;border-radius:30px;text-decoration:none;font-weight:bold;}</style>
@@ -2150,12 +2151,12 @@ async function handlePrivacidad(env) {
     <ul>
         <li><strong>Datos de registro:</strong> correo electrónico, nombre de usuario y contraseña (almacenada siempre cifrada mediante PBKDF2).</li>
         <li><strong>Datos de uso:</strong> dirección IP, agente de usuario (User-Agent), fecha y hora de acceso, historial de inicios de sesión, acciones realizadas en la cuenta (compras, canjes, cambios de perfil).</li>
-        <li><strong>Datos de pago:</strong> gestionados exclusivamente por PayPal. No almacenamos datos de tarjetas bancarias.</li>
+        ${paymentsEnabled ? '<li><strong>Datos de pago:</strong> gestionados exclusivamente por PayPal. No almacenamos datos de tarjetas bancarias.</li>' : ''}
         <li><strong>Cookies:</strong> utilizamos cookies técnicas y analíticas para el correcto funcionamiento del sitio.</li>
     </ul>
 
     <h2>3. Finalidad del tratamiento</h2>
-    <p>Utilizamos tus datos para: (a) gestionar tu cuenta y el acceso a los servicios; (b) procesar compras, suscripciones y canjes; (c) enviarte comunicaciones relacionadas con tu cuenta (verificación, compras, renovaciones); (d) prevenir el fraude y garantizar la seguridad; (e) cumplir con obligaciones legales.</p>
+    <p>Utilizamos tus datos para: (a) gestionar tu cuenta y el acceso a los servicios; ${paymentsEnabled ? '(b) procesar compras, suscripciones y canjes; (c) enviarte comunicaciones relacionadas con tu cuenta (verificación, compras, renovaciones);' : '(b) gestionar las funciones gratuitas y los canjes disponibles;'} (d) prevenir el fraude y garantizar la seguridad; (e) cumplir con obligaciones legales.</p>
 
     <h2>4. Base legal</h2>
     <p>El tratamiento se basa en la ejecución del contrato (para prestarte los servicios), tu consentimiento (para cookies no esenciales y comunicaciones comerciales) y el interés legítimo (para seguridad y prevención de fraude).</p>
@@ -2164,7 +2165,7 @@ async function handlePrivacidad(env) {
     <p>Conservamos tus datos mientras tu cuenta esté activa. Si la eliminas, tus datos personales se borrarán en un plazo máximo de 30 días, excepto aquellos que debamos conservar por obligación legal.</p>
 
     <h2>6. Destinatarios</h2>
-    <p>Tus datos pueden ser tratados por proveedores de pago (PayPal), correo electrónico (Brevo), infraestructura (Cloudflare), y autoridades competentes cuando la ley lo exija.</p>
+    <p>Tus datos pueden ser tratados por ${paymentsEnabled ? 'proveedores de pago (PayPal), ' : ''}correo electrónico (Brevo), infraestructura (Cloudflare), y autoridades competentes cuando la ley lo exija.</p>
     <p><strong>Funciones de inteligencia artificial:</strong> cuando usas Air Flow, el texto de tus prompts, el contexto necesario de la conversación y el contenido de archivos o imágenes que envíes pueden transmitirse, según la función y configuración activa, a Google Gemini, OpenRouter o Stable Horde para generar una respuesta o imagen. OpenRouter puede enrutar solicitudes al modelo elegido. No envíes contraseñas, claves de acceso, datos de pago ni información confidencial. Consulta también las políticas de cada proveedor de IA para conocer sus prácticas de tratamiento y conservación.</p>
 
     <h2>7. Tus derechos</h2>
@@ -2224,6 +2225,7 @@ async function handleAvisoLegal(env) {
 }
 
 async function handleTerminos(env) {
+    const paymentsEnabled = isPaymentsEnabled(env);
     const html = `
     <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>Términos y Condiciones - Ocean Hub</title>
     <style>body{background:#0a1a2b;color:#e0f0ff;font-family:'Segoe UI',sans-serif;padding:40px 20px;line-height:1.7;max-width:900px;margin:0 auto;}h1{color:#00ccff;}h2{color:#88ddff;margin-top:30px;}a{color:#00ccff;}.back{display:inline-block;margin-top:30px;padding:10px 20px;background:#00ccff;color:#0a1a2b;border-radius:30px;text-decoration:none;font-weight:bold;}</style>
@@ -2235,16 +2237,12 @@ async function handleTerminos(env) {
     <p>El uso de Ocean Hub implica la aceptación plena de estos Términos y Condiciones. Si no estás de acuerdo, debes abstenerte de usar el servicio.</p>
 
     <h2>2. Descripción del servicio</h2>
-    <p>Ocean Hub ofrece: venta de claves de licencia digital, suscripciones, sistema de referidos, panel de revendedores, canje de códigos y verificación de claves. Los productos son bienes digitales de acceso inmediato.</p>
+    <p>Ocean Hub ofrece: funciones de cuenta, comunidad, sistema de referidos y verificación de claves. ${paymentsEnabled ? 'También ofrece venta de claves de licencia digital y suscripciones.' : 'Esta edición no ofrece compras, suscripciones ni procesamiento de pagos.'}</p>
 
     <h2>3. Registro de usuario</h2>
     <p>Para acceder a determinadas funciones es necesario registrarse. El Usuario es responsable de mantener la confidencialidad de sus credenciales y de todas las actividades realizadas con su cuenta. Debe notificarnos de inmediato cualquier uso no autorizado.</p>
 
-    <h2>4. Compras y pagos</h2>
-    <p>Los pagos se procesan a través de PayPal. Los precios se muestran en USD y pueden variar según la moneda. Una vez adquirida una clave digital, no se admiten devoluciones salvo error comprobado o duplicidad.</p>
-
-    <h2>5. Política de reembolsos</h2>
-    <p>Al tratarse de productos digitales de acceso inmediato, no se realizan reembolsos una vez entregada la clave, salvo casos excepcionales: clave inválida desde el momento de la entrega, duplicidad de pago, o error técnico imputable a Ocean Hub.</p>
+    ${paymentsEnabled ? '<h2>4. Compras y pagos</h2><p>Los pagos se procesan a través de PayPal. Los precios se muestran en USD y pueden variar según la moneda. Una vez adquirida una clave digital, no se admiten devoluciones salvo error comprobado o duplicidad.</p><h2>5. Política de reembolsos</h2><p>Al tratarse de productos digitales de acceso inmediato, no se realizan reembolsos una vez entregada la clave, salvo casos excepcionales: clave inválida desde el momento de la entrega, duplicidad de pago, o error técnico imputable a Ocean Hub.</p>' : ''}
 
     <h2>6. Uso aceptable</h2>
     <p>El Usuario se compromete a NO: (a) revender claves sin autorización; (b) usar el servicio para actividades ilegales; (c) intentar vulnerar la seguridad; (d) acosar o amenazar a otros usuarios; (e) crear múltiples cuentas para abusar del sistema de referidos.</p>
@@ -2253,10 +2251,10 @@ async function handleTerminos(env) {
     <p>Nos reservamos el derecho de suspender o cancelar cuentas que incumplan estos Términos, sin previo aviso y sin derecho a reembolso. También podemos bloquear claves vinculadas a actividades fraudulentas.</p>
 
     <h2>8. Programa de referidos</h2>
-    <p>Los usuarios pueden obtener comisiones por referir nuevos clientes. Las comisiones se acreditan según las condiciones vigentes y pueden ser modificadas. No se permite el autofraude (referirse a sí mismo o crear cuentas falsas).</p>
+    <p>Los usuarios pueden invitar a otras personas mediante su código de referido. ${paymentsEnabled ? 'Las comisiones se acreditan según las condiciones vigentes y pueden ser modificadas.' : 'Esta edición no acredita comisiones monetarias por referidos.'} No se permite el autofraude (referirse a sí mismo o crear cuentas falsas).</p>
 
     <h2>9. Revendedores</h2>
-    <p>Los revendedores autorizados adquieren packs de claves a precio reducido y pueden revenderlas. Deben respetar los precios mínimos y no realizar publicidad engañosa. Ocean Hub puede revocar el rol de revendedor en cualquier momento.</p>
+    ${paymentsEnabled ? '<p>Los revendedores autorizados adquieren packs de claves a precio reducido y pueden revenderlas. Deben respetar los precios mínimos y no realizar publicidad engañosa. Ocean Hub puede revocar el rol de revendedor en cualquier momento.</p>' : ''}
 
     <h2>10. Limitación de responsabilidad</h2>
     <p>Ocean Hub no se responsabiliza del mal uso de las claves por parte del Usuario, ni de bloqueos realizados por plataformas de terceros. La responsabilidad máxima se limita al importe abonado por el producto.</p>
@@ -4142,7 +4140,7 @@ async function handleProfile(env, request) {
     const { compras } = paymentsEnabled ? await getCompras(env, 100, 0, { email: user.email }) : { compras: [] };
     const suscripcion = paymentsEnabled ? await getSuscripcionUsuario(env, user.email) : null;
     const referidos = await getReferidosDe(env, user.email);
-    const comisiones = await getComisionesDe(env, user.email);
+    const comisiones = paymentsEnabled ? await getComisionesDe(env, user.email) : 0;
     const loginHistory = await getLoginHistory(env, user.email, 20);
     const verifiedBadge = await getVerifiedBadge(env, user.email);
     const verifiedBadgeHtml = renderVerifiedBadge(verifiedBadge);
@@ -4184,9 +4182,13 @@ async function handleProfile(env, request) {
     if (referidos.length > 0) {
         referidosHtml = `<ul style="list-style:none;padding:0;">`;
         referidos.forEach(r => {
-            referidosHtml += `<li style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);">${escapeHTML(r.referido_id)} (Comisión: $${Number(r.comision_ganada || 0).toFixed(2)})</li>`;
+            referidosHtml += paymentsEnabled
+                ? `<li style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);">${escapeHTML(r.referido_id)} (Comisión: ${Number(r.comision_ganada || 0).toFixed(2)})</li>`
+                : `<li style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.05);">${escapeHTML(r.referido_id)}</li>`;
         });
-        referidosHtml += `</ul><p><strong>Comisiones totales:</strong> $${Number(comisiones || 0).toFixed(2)}</p>`;
+        referidosHtml += paymentsEnabled
+            ? `</ul><p><strong>Comisiones totales:</strong> ${Number(comisiones || 0).toFixed(2)}</p>`
+            : `</ul>`;
     }
 
     let loginHistoryHtml = '<p style="color:#88aacc;">No hay registros de sesión aún.</p>';
@@ -11690,18 +11692,21 @@ export async function applySecurityHeaders(response, festivityConfig = null, env
     // IMPORTANTE CSP3: si hay nonce o hash, 'unsafe-inline' se IGNORA.
     // Por eso NO usamos nonce aquí: el app tiene scripts inline legítimos
     // y scripts externos en 'self' (/air-flow/app.js).
+    const paypalScriptSources = isPaymentsEnabled(env) ? ' https://www.paypal.com https://www.paypalobjects.com' : '';
+    const paypalConnectSources = isPaymentsEnabled(env) ? ' https://api-m.paypal.com https://api-m.sandbox.paypal.com' : '';
+    const paypalFrameSources = isPaymentsEnabled(env) ? ' https://www.paypal.com' : '';
     headers.set('Content-Security-Policy-Report-Only', [
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
         "frame-ancestors 'none'",
         "form-action 'self'",
-        "script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.paypal.com https://www.paypalobjects.com",
+        "script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com" + paypalScriptSources,
         "style-src 'self' https://fonts.googleapis.com",
         "img-src 'self' data: blob: https:",
         "font-src 'self' data: https://fonts.gstatic.com",
-        "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://openrouter.ai https://api.openrouter.ai https://api-m.paypal.com https://api-m.sandbox.paypal.com https://api.brevo.com",
-        "frame-src 'self' https://www.paypal.com",
+        "connect-src 'self' https://generativelanguage.googleapis.com wss://generativelanguage.googleapis.com https://openrouter.ai https://api.openrouter.ai https://api.brevo.com" + paypalConnectSources,
+        "frame-src 'self'" + paypalFrameSources,
         "media-src 'self' blob:",
         "worker-src 'self' blob:",
         "upgrade-insecure-requests"
@@ -11712,7 +11717,7 @@ export async function applySecurityHeaders(response, festivityConfig = null, env
         "object-src 'none'",
         "frame-ancestors 'none'",
         "form-action 'self'",
-        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://www.paypal.com https://www.paypalobjects.com",
+        "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com" + paypalScriptSources,
         "script-src-attr 'unsafe-inline'",
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         "style-src-attr 'unsafe-inline'",
